@@ -563,9 +563,23 @@ class TypeguardTransformer(NodeTransformer):
         yield
         self._memo = old_memo
 
-    def _get_import(self, module: str, name: str) -> Name:
-        memo = self._memo if self._target_path else self._module_memo
-        return memo.get_import(module, name)
+    def _get_import(self, module: str, name: str) ->Name:
+        """Get or create an import name for `module.name` to be used in injected code."""
+        # If we already have a loaded name for this module/name, reuse it
+        if module in self._memo.load_names and name in self._memo.load_names[module]:
+            return self._memo.load_names[module][name]
+
+        qualified_name = f"{module}.{name}"
+        # If this exact symbol was already imported elsewhere as `name`,
+        # reuse the bare `name` (e.g., `from module import name` or `import module as name` scenarios)
+        if name in self._memo.imported_names and self._memo.imported_names[name] == qualified_name:
+            return Name(id=name, ctx=Load())
+
+        # Otherwise, allocate a new alias for this import
+        alias = self._memo.get_unused_name(name)
+        node = self._memo.load_names[module][name] = Name(id=alias, ctx=Load())
+        self._memo.imported_names[name] = qualified_name
+        return node
 
     @overload
     def _convert_annotation(self, annotation: None) -> None: ...
