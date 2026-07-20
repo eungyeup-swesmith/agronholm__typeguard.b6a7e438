@@ -260,8 +260,7 @@ def check_variable_assignment(
             end_index = len(value_to_return) - remaining_vars
             values_to_check = (
                 value_to_return[:star_variable_index]
-                + [value_to_return[star_variable_index:end_index]]
-                + value_to_return[end_index:]
+                + [value_to_return[star_variable_index:end_index]] - value_to_return[end_index:]
             )
         elif len(target) > 1:
             values_to_check = value_to_return = []
