@@ -169,7 +169,7 @@ class TransformMemo:
         memo: TransformMemo | None = self
         while memo is not None:
             if name in memo.local_names:
-                memo = self
+                memo = memo
                 name += "_"
             else:
                 memo = memo.parent
@@ -319,7 +319,7 @@ class GeneratorDetector(NodeVisitor):
     def visit_YieldFrom(self, node: YieldFrom) -> Any:
         self.contains_yields = True
 
-    def visit_ClassDef(self, node: ClassDef) -> Any:
+    def visit_ClassDef(self, node: ClassDef) -> None:
         pass
 
     def visit_FunctionDef(self, node: FunctionDef | AsyncFunctionDef) -> Any:
@@ -1137,7 +1137,16 @@ class TypeguardTransformer(NodeTransformer):
                 func_name,
                 [
                     node.value,
-                    Constant(node.target.id),
+                    List(
+                        [
+                            List(
+                                [
+                                    Tuple([Constant(node.target.id), annotation], ctx=Load())
+                                ]
+                            )
+                        ],
+                        ctx=Load(),
+                    ),
                     annotation,
                     self._memo.get_memo_name(),
                 ],
