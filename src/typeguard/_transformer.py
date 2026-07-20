@@ -166,6 +166,8 @@ class TransformMemo:
                 break
 
     def get_unused_name(self, name: str) -> str:
+
+        self.local_names.add(name)
         memo: TransformMemo | None = self
         while memo is not None:
             if name in memo.local_names:
@@ -173,8 +175,6 @@ class TransformMemo:
                 name += "_"
             else:
                 memo = memo.parent
-
-        self.local_names.add(name)
         return name
 
     def is_ignored_name(self, expression: expr | Expr | None) -> bool:
