@@ -1162,12 +1162,6 @@ class TypeguardTransformer(NodeTransformer):
             if annotation is None:
                 return node
 
-            # Bail out if the operator is not found (newer Python version?)
-            try:
-                operator_func_name = aug_assign_functions[node.op.__class__]
-            except KeyError:
-                return node
-
             operator_func = self._get_import("operator", operator_func_name)
             operator_call = Call(
                 operator_func, [Name(node.target.id, ctx=Load()), node.value], []
