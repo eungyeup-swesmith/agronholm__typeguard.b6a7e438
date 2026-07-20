@@ -74,7 +74,26 @@ def pytest_addoption(parser: Parser) -> None:
 
 def pytest_configure(config: Config) -> None:
     def getoption(name: str) -> Any:
-        return config.getoption(name.replace("-", "_")) or config.getini(name)
+        """Return the value of a pytest option, preferring CLI over INI.
+
+        - Attempts to read the CLI option by converting dashes to underscores.
+        - If not provided or empty, falls back to the corresponding INI option.
+        """
+        opt_name = name.replace("-", "_")
+        # Try CLI option first
+        try:
+            value = config.getoption(opt_name)
+        except Exception:
+            value = None
+
+        if value is not None and value != "":
+            return value
+
+        # Fallback to INI option
+        try:
+            return config.getini(name)
+        except Exception:
+            return None
 
     packages: list[str] | None = []
     if packages_option := config.getoption("typeguard_packages"):
