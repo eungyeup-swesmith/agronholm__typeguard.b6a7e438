@@ -61,9 +61,9 @@ class TypeguardLoader(SourceFileLoader):
             tree = data
         else:
             if isinstance(data, str):
-                source = data
+                pass
             else:
-                source = decode_source(data)
+                pass
 
             tree = _call_with_frames_removed(
                 ast.parse,
