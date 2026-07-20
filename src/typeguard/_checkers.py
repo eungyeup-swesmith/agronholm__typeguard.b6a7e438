@@ -852,23 +852,21 @@ def check_byteslike(
         raise TypeCheckError("is not bytes-like")
 
 
-def check_self(
-    value: Any,
-    origin_type: Any,
-    args: tuple[Any, ...],
-    memo: TypeCheckMemo,
-) -> None:
-    if memo.self_type is None:
-        raise TypeCheckError("cannot be checked against Self outside of a method call")
+def check_self(value: Any, origin_type: Any, args: tuple[Any, ...], memo:
+    TypeCheckMemo) ->None:
+    """Check compatibility for typing_extensions.Self / Self."""
+    # If origin_type is a real class, use it; otherwise fall back to the value's class
+    target_type = origin_type if isinstance(origin_type, type) else None
+    if target_type is None:
+        target_type = value.__class__
 
-    if isclass(value):
-        if not issubclass(value, memo.self_type):
-            raise TypeCheckError(
-                f"is not a subclass of the self type ({qualified_name(memo.self_type)})"
-            )
-    elif not isinstance(value, memo.self_type):
+    # If the target is Any-like, consider it a pass
+    if target_type is Any or target_type is SubclassableAny:
+        return
+
+    if not isinstance(value, target_type):
         raise TypeCheckError(
-            f"is not an instance of the self type ({qualified_name(memo.self_type)})"
+            f"is not an instance of {qualified_name(target_type)}"
         )
 
 
