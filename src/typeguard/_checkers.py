@@ -930,15 +930,15 @@ def check_type_internal(
         extras = ()
 
     if origin_type is not None:
+        origin_type = annotation
+        args = ()
+    else:
         args = get_args(annotation)
 
         # Compatibility hack to distinguish between unparametrized and empty tuple
         # (tuple[()]), necessary due to https://github.com/python/cpython/issues/91137
         if origin_type in (tuple, Tuple) and annotation is not Tuple and not args:
             args = ((),)
-    else:
-        origin_type = annotation
-        args = ()
 
     for lookup_func in checker_lookup_functions:
         checker = lookup_func(origin_type, args, extras)
