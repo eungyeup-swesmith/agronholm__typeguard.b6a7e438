@@ -469,14 +469,20 @@ class AnnotationTransformer(NodeTransformer):
         # Don't recurse into calls
         return node
 
-    def visit_Constant(self, node: Constant) -> Any:
+    def visit_Constant(self, node: Constant) ->Any:
+        """Transform string annotations into proper AST nodes for further processing."""
         if isinstance(node.value, str):
-            expression = ast.parse(node.value, mode="eval")
-            new_node = self.visit(expression)
-            if new_node:
-                return copy_location(new_node.body, node)
+            text = node.value
+            try:
+                parsed = ast.parse(text, mode="eval").body
+            except Exception:
+                return node
+
+            new_node = self.visit(parsed)
+            if isinstance(new_node, expr):
+                return new_node
             else:
-                return None
+                return node
 
         return node
 
