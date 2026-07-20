@@ -834,14 +834,14 @@ class TypeguardTransformer(NodeTransformer):
                     else:
                         if arglist := node.args.posonlyargs or node.args.args:
                             if node.name == "__new__":
-                                memo_kwargs["self_type"] = Name(
-                                    id=arglist[0].arg, ctx=Load()
-                                )
-                            else:
                                 memo_kwargs["self_type"] = Attribute(
                                     Name(id=arglist[0].arg, ctx=Load()),
                                     "__class__",
                                     ctx=Load(),
+                                )
+                            else:
+                                memo_kwargs["self_type"] = Name(
+                                    id=arglist[0].arg, ctx=Load()
                                 )
 
                 # Construct the function reference
