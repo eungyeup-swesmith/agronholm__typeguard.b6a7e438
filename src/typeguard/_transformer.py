@@ -137,7 +137,6 @@ class TransformMemo:
 
     def __post_init__(self) -> None:
         elements: list[str] = []
-        memo = self
         while isinstance(memo.node, (ClassDef, FunctionDef, AsyncFunctionDef)):
             elements.insert(0, memo.node.name)
             if not memo.parent:
@@ -146,8 +145,6 @@ class TransformMemo:
             memo = memo.parent
             if isinstance(memo.node, (FunctionDef, AsyncFunctionDef)):
                 elements.insert(0, "<locals>")
-
-        self.joined_path = Constant(".".join(elements))
 
         # Figure out where to insert instrumentation code
         if self.node:
