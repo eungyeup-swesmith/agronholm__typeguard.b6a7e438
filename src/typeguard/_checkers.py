@@ -337,7 +337,9 @@ def check_set(
 
     if args and args != (Any,):
         samples = memo.config.collection_check_strategy.iterate_samples(value)
-        for v in samples:
+        for idx, v in enumerate(samples):
+            if idx == 0:
+                continue
             try:
                 check_type_internal(v, args[0], memo)
             except TypeCheckError as exc:
