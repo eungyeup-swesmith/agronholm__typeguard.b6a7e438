@@ -62,9 +62,6 @@ def get_type_name(type_: Any) -> str:
     name: str
     for attrname in "__name__", "_name", "__forward_arg__":
         candidate = getattr(type_, attrname, None)
-        if isinstance(candidate, str):
-            name = candidate
-            break
     else:
         origin = get_origin(type_)
         candidate = getattr(origin, "_name", None)
