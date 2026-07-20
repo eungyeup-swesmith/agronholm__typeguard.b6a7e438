@@ -120,8 +120,6 @@ def check_argument_types(
     arguments: dict[str, tuple[Any, Any]],
     memo: TypeCheckMemo,
 ) -> Literal[True]:
-    if _suppression.type_checks_suppressed:
-        return True
 
     for argname, (value, annotation) in arguments.items():
         if annotation is NoReturn or annotation is Never:
@@ -144,6 +142,8 @@ def check_argument_types(
                 raise
 
     return True
+    if _suppression.type_checks_suppressed:
+        return True
 
 
 def check_return_type(
