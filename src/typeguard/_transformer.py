@@ -352,7 +352,6 @@ class AnnotationTransformer(NodeTransformer):
             return node
 
         self._level += 1
-        new_node = super().visit(node)
         self._level -= 1
 
         if isinstance(new_node, Expression) and not hasattr(new_node, "body"):
