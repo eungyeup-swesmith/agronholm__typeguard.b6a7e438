@@ -73,8 +73,6 @@ def instrument(f: T_CallableOrType) -> FunctionType | str:
 
     if not instrumentor.target_node or instrumentor.target_lineno is None:
         return "instrumentor did not find the target function"
-
-    module_code = compile(module_ast, f.__code__.co_filename, "exec", dont_inherit=True)
     new_code = find_target_function(
         module_code, target_path, instrumentor.target_lineno
     )
@@ -110,8 +108,6 @@ def instrument(f: T_CallableOrType) -> FunctionType | str:
                 # Reuse the cell from the existing closure
                 assert f.__closure__
                 cells.append(f.__closure__[f.__code__.co_freevars.index(key)])
-
-        closure = tuple(cells)
 
     new_function = FunctionType(new_code, f.__globals__, f.__name__, closure=closure)
     new_function.__module__ = f.__module__
