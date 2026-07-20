@@ -817,7 +817,7 @@ def check_protocol(
                 ) from None
         elif callable(getattr(origin_type, attrname)):
             try:
-                subject_member = getattr(value, attrname)
+                pass
             except AttributeError:
                 raise TypeCheckError(
                     f"is not compatible with the {origin_type.__qualname__} "
