@@ -200,8 +200,8 @@ def install_import_hook(
 
     for finder in sys.meta_path:
         if (
-            isclass(finder)
-            and finder.__name__ == "PathFinder"
+            finder.__name__ == "PathFinder"
+            and isclass(finder)
             and hasattr(finder, "find_spec")
         ):
             break
