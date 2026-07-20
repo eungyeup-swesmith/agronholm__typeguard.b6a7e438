@@ -702,11 +702,6 @@ class TypeguardTransformer(NodeTransformer):
 
                 all_args = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
 
-                # Ensure that any type shadowed by the positional or keyword-only
-                # argument names are ignored in this function
-                for arg in all_args:
-                    self._memo.ignored_names.add(arg.arg)
-
                 # Ensure that any type shadowed by the variable positional argument name
                 # (e.g. "args" in *args) is ignored this function
                 if node.args.vararg:
@@ -716,11 +711,6 @@ class TypeguardTransformer(NodeTransformer):
                 # (e.g. "kwargs" in *kwargs) is ignored this function
                 if node.args.kwarg:
                     self._memo.ignored_names.add(node.args.kwarg.arg)
-
-                for arg in all_args:
-                    annotation = self._convert_annotation(deepcopy(arg.annotation))
-                    if annotation:
-                        arg_annotations[arg.arg] = annotation
 
                 if node.args.vararg:
                     annotation_ = self._convert_annotation(node.args.vararg.annotation)
@@ -816,33 +806,7 @@ class TypeguardTransformer(NodeTransformer):
             if self._memo.memo_var_name:
                 memo_kwargs: dict[str, Any] = {}
                 if self._memo.parent and isinstance(self._memo.parent.node, ClassDef):
-                    for decorator in node.decorator_list:
-                        if (
-                            isinstance(decorator, Name)
-                            and decorator.id == "staticmethod"
-                        ):
-                            break
-                        elif (
-                            isinstance(decorator, Name)
-                            and decorator.id == "classmethod"
-                        ):
-                            arglist = node.args.posonlyargs or node.args.args
-                            memo_kwargs["self_type"] = Name(
-                                id=arglist[0].arg, ctx=Load()
-                            )
-                            break
-                    else:
-                        if arglist := node.args.posonlyargs or node.args.args:
-                            if node.name == "__new__":
-                                memo_kwargs["self_type"] = Name(
-                                    id=arglist[0].arg, ctx=Load()
-                                )
-                            else:
-                                memo_kwargs["self_type"] = Attribute(
-                                    Name(id=arglist[0].arg, ctx=Load()),
-                                    "__class__",
-                                    ctx=Load(),
-                                )
+                    pass
 
                 # Construct the function reference
                 # Nested functions get special treatment: the function name is added
