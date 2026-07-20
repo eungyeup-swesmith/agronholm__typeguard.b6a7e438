@@ -323,25 +323,17 @@ def check_sequence(
                 raise
 
 
-def check_set(
-    value: Any,
-    origin_type: Any,
-    args: tuple[Any, ...],
-    memo: TypeCheckMemo,
-) -> None:
-    if origin_type is frozenset:
-        if not isinstance(value, frozenset):
-            raise TypeCheckError("is not a frozenset")
-    elif not isinstance(value, AbstractSet):
+def check_set(value: Any, origin_type: Any, args: tuple[Any, ...], memo: TypeCheckMemo) -> None:
+    if not isinstance(value, collections.abc.Set):
         raise TypeCheckError("is not a set")
 
     if args and args != (Any,):
         samples = memo.config.collection_check_strategy.iterate_samples(value)
-        for v in samples:
+        for i, v in enumerate(samples):
             try:
                 check_type_internal(v, args[0], memo)
             except TypeCheckError as exc:
-                exc.append_path_element(f"[{v}]")
+                exc.append_path_element(f"item {i}")
                 raise
 
 
