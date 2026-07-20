@@ -92,7 +92,7 @@ def get_type_name(type_: Any) -> str:
     return name
 
 
-def qualified_name(obj: Any, *, add_class_prefix: bool = False) -> str:
+def qualified_name(obj: Any, *, add_class_prefix: bool=False) ->str:
     """
     Return the qualified name (e.g. package.module.Type) for the given object.
 
@@ -100,19 +100,50 @@ def qualified_name(obj: Any, *, add_class_prefix: bool = False) -> str:
     the module name stripped from the generated name.
 
     """
-    if obj is None:
-        return "None"
-    elif inspect.isclass(obj):
-        prefix = "class " if add_class_prefix else ""
-        type_ = obj
-    else:
-        prefix = ""
-        type_ = type(obj)
+    # Handle typing forward references
+    if isinstance(obj, ForwardRef):
+        return getattr(obj, "__forward_arg__", repr(obj))
 
-    module = type_.__module__
-    qualname = type_.__qualname__
-    name = qualname if module in ("typing", "builtins") else f"{module}.{qualname}"
-    return prefix + name
+    # If it's a type (class)
+    if isinstance(obj, type):
+        module = getattr(obj, "__module__", "")
+        qual = getattr(obj, "__qualname__", None)
+        if qual is None:
+            qual = getattr(obj, "__name__", "")
+        if module and module not in ("builtins", "", "typing", "typing_extensions"):
+            name = module + "." + qual
+        else:
+            name = qual
+        return name
+
+    # If it's a function or method
+    if inspect.isfunction(obj) or inspect.ismethod(obj) or isinstance(obj, FunctionType):
+        return function_name(obj)
+
+    # If it's a typing object with origin or args, try to format via get_type_name
+    try:
+        origin = get_origin(obj)
+        args = get_args(obj)
+        if origin is not None or (args is not None):
+            name = get_type_name(obj)
+            if isinstance(name, str):
+                return name
+    except Exception:
+        pass
+
+    # If object has a __qualname__ or __name__, use it with module prefix rules
+    qual = getattr(obj, "__qualname__", None)
+    if not isinstance(qual, str) or not qual:
+        qual = getattr(obj, "__name__", None)
+
+    if isinstance(qual, str) and qual:
+        module = getattr(obj, "__module__", "")
+        if module and module not in ("builtins", "", "typing", "typing_extensions"):
+            return module + "." + qual
+        return qual
+
+    # Fallback
+    return repr(obj)
 
 
 def function_name(func: Callable[..., Any]) -> str:
