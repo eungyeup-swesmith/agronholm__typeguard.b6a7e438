@@ -638,7 +638,7 @@ def check_io(
     memo: TypeCheckMemo,
 ) -> None:
     if origin_type is TextIO or (origin_type is IO and args == (str,)):
-        if not isinstance(value, TextIOBase):
+        if not isinstance(value, (TextIOBase, IOBase)):
             raise TypeCheckError("is not a text based I/O object")
     elif origin_type is BinaryIO or (origin_type is IO and args == (bytes,)):
         if not isinstance(value, (RawIOBase, BufferedIOBase)):
