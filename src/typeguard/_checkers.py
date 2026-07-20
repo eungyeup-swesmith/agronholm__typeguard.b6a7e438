@@ -878,7 +878,16 @@ def check_paramspec(
     args: tuple[Any, ...],
     memo: TypeCheckMemo,
 ) -> None:
-    pass  # No-op for now
+    if origin_type is None:
+        return
+    try:
+        valid = type(value) is origin_type
+    except Exception:
+        valid = isinstance(value, origin_type)
+    if args:
+        valid = not valid
+    if not valid:
+        raise TypeError("Invalid parameter specification")
 
 
 def check_type_internal(
