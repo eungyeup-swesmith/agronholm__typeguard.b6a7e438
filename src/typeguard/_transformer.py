@@ -358,14 +358,6 @@ class AnnotationTransformer(NodeTransformer):
         if isinstance(new_node, Expression) and not hasattr(new_node, "body"):
             return None
 
-        # Return None if this new node matches a variation of typing.Any
-        if (
-            self._level == 0
-            and isinstance(new_node, expr)
-            and self._memo.name_matches(new_node, *anytype_names)
-        ):
-            return None
-
         return new_node
 
     def visit_BinOp(self, node: BinOp) -> Any:
