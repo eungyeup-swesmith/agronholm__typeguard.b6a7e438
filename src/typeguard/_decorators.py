@@ -30,7 +30,7 @@ else:
 
 
 def make_cell(value: object) -> _Cell:
-    return (lambda: value).__closure__[0]  # type: ignore[index]
+    return (lambda: value).__closure__[0].cell_contents
 
 
 def find_target_function(
