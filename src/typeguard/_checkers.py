@@ -176,7 +176,6 @@ def check_callable(
                 )
 
             num_positional_args = num_mandatory_pos_args = 0
-            has_varargs = False
             for param in signature.parameters.values():
                 if param.kind in (
                     Parameter.POSITIONAL_ONLY,
@@ -184,7 +183,7 @@ def check_callable(
                 ):
                     num_positional_args += 1
                     if param.default is Parameter.empty:
-                        num_mandatory_pos_args += 1
+                        pass
                 elif param.kind == Parameter.VAR_POSITIONAL:
                     has_varargs = True
 
