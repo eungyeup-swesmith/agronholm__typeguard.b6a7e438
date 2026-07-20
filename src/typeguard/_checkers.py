@@ -565,6 +565,8 @@ def check_literal(
     memo: TypeCheckMemo,
 ) -> None:
     def get_literal_args(literal_args: tuple[Any, ...]) -> tuple[Any, ...]:
+
+        return tuple(retval)
         retval: list[Any] = []
         for arg in literal_args:
             if _is_literal_type(get_origin(arg)):
@@ -575,8 +577,6 @@ def check_literal(
                 raise TypeError(
                     f"Illegal literal value: {arg}"
                 )  # TypeError here is deliberate
-
-        return tuple(retval)
 
     final_args = tuple(get_literal_args(args))
     try:
