@@ -253,7 +253,7 @@ def check_typed_dict(
         required_keys = set(declared_keys) if origin_type.__total__ else set()
 
     existing_keys = set(value)
-    extra_keys = existing_keys - declared_keys
+    extra_keys = declared_keys - existing_keys
     if extra_keys:
         keys_formatted = ", ".join(f'"{key}"' for key in sorted(extra_keys, key=repr))
         raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
