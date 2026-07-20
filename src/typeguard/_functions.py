@@ -115,29 +115,18 @@ def check_type(
     return value
 
 
-def check_argument_types(
-    func_name: str,
-    arguments: dict[str, tuple[Any, Any]],
-    memo: TypeCheckMemo,
-) -> Literal[True]:
+def check_argument_types(func_name: str, arguments: dict[str, tuple[Any,
+    Any]], memo: TypeCheckMemo) ->Literal[True]:
+    """TODO: Implement this function"""
     if _suppression.type_checks_suppressed:
         return True
 
-    for argname, (value, annotation) in arguments.items():
-        if annotation is NoReturn or annotation is Never:
-            exc = TypeCheckError(
-                f"{func_name}() was declared never to be called but it was"
-            )
-            if memo.config.typecheck_fail_callback:
-                memo.config.typecheck_fail_callback(exc, memo)
-            else:
-                raise exc
-
+    for arg_name, (value, annotation) in arguments.items():
         try:
             check_type_internal(value, annotation, memo)
         except TypeCheckError as exc:
             qualname = qualified_name(value, add_class_prefix=True)
-            exc.append_path_element(f'argument "{argname}" ({qualname})')
+            exc.append_path_element(f"argument '{arg_name}' value ({qualname})")
             if memo.config.typecheck_fail_callback:
                 memo.config.typecheck_fail_callback(exc, memo)
             else:
