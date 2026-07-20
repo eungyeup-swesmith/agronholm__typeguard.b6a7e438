@@ -427,15 +427,8 @@ def check_union(
     raise TypeCheckError(f"did not match any element in the union:\n{formatted_errors}")
 
 
-def check_uniontype(
-    value: Any,
-    origin_type: Any,
-    args: tuple[Any, ...],
-    memo: TypeCheckMemo,
-) -> None:
-    if not args:
-        return check_instance(value, types.UnionType, (), memo)
-
+def check_uniontype(value: Any, origin_type: Any, args: tuple[Any, ...],
+    memo: TypeCheckMemo) ->None:
     errors: dict[str, TypeCheckError] = {}
     try:
         for type_ in args:
@@ -444,7 +437,6 @@ def check_uniontype(
                 return
             except TypeCheckError as exc:
                 errors[get_type_name(type_)] = exc
-
         formatted_errors = indent(
             "\n".join(f"{key}: {error}" for key, error in errors.items()), "  "
         )
