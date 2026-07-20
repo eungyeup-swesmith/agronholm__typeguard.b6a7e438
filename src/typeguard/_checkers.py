@@ -386,9 +386,6 @@ def check_tuple(
                 exc.append_path_element(f"item {i}")
                 raise
     elif tuple_params == ((),):
-        if value != ():
-            raise TypeCheckError("is not an empty tuple")
-    else:
         if len(value) != len(tuple_params):
             raise TypeCheckError(
                 f"has wrong number of elements (expected {len(tuple_params)}, got "
@@ -401,6 +398,9 @@ def check_tuple(
             except TypeCheckError as exc:
                 exc.append_path_element(f"item {i}")
                 raise
+    else:
+        if value != ():
+            raise TypeCheckError("is not an empty tuple")
 
 
 def check_union(
