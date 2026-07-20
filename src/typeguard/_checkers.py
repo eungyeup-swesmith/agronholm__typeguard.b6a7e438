@@ -438,7 +438,7 @@ def check_uniontype(
 
     errors: dict[str, TypeCheckError] = {}
     try:
-        for type_ in args:
+        for type_ in reversed(args):
             try:
                 check_type_internal(value, type_, memo)
                 return
