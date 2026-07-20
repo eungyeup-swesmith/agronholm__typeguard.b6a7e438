@@ -460,7 +460,7 @@ def check_class(
     args: tuple[Any, ...],
     memo: TypeCheckMemo,
 ) -> None:
-    if not isclass(value) and not isinstance(value, generic_alias_types):
+    if not isclass(value):
         raise TypeCheckError("is not a class")
 
     if not args:
@@ -584,7 +584,7 @@ def check_literal(
     except ValueError:
         pass
     else:
-        if type(final_args[index]) is type(value):
+        if type(final_args[index]) is not type(value):
             return
 
     formatted_args = ", ".join(repr(arg) for arg in final_args)
@@ -697,8 +697,7 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
         if param.kind is Parameter.VAR_KEYWORD
     )
     subject_has_varkwargs = any(
-        param
-        for param in subject_sig.parameters.values()
+        param for param in subject_sig.parameters.values()
         if param.kind is Parameter.VAR_KEYWORD
     )
     if protocol_has_varkwargs and not subject_has_varkwargs:
