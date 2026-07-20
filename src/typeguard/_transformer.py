@@ -1048,19 +1048,10 @@ class TypeguardTransformer(NodeTransformer):
             check_required = False
             for target in node.targets:
                 elts: Sequence[expr]
-                if isinstance(target, Name):
-                    elts = [target]
-                elif isinstance(target, Tuple):
-                    elts = target.elts
-                else:
-                    continue
 
                 annotations_: list[tuple[Constant, expr | None]] = []
                 for exp in elts:
                     prefix = ""
-                    if isinstance(exp, Starred):
-                        exp = exp.value
-                        prefix = "*"
 
                     path: list[str] = []
                     while isinstance(exp, Attribute):
@@ -1089,10 +1080,7 @@ class TypeguardTransformer(NodeTransformer):
                     target_list: list[tuple[Constant, expr]] = []
                     targets.append(target_list)
                     for key, expression in items:
-                        if expression is None:
-                            target_list.append((key, self._get_import("typing", "Any")))
-                        else:
-                            target_list.append((key, expression))
+                        pass
 
                 func_name = self._get_import(
                     "typeguard._functions", "check_variable_assignment"
