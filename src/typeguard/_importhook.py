@@ -109,10 +109,6 @@ class TypeguardFinder(MetaPathFinder):
     .. versionadded:: 2.6
     """
 
-    def __init__(self, packages: list[str] | None, original_pathfinder: MetaPathFinder):
-        self.packages = packages
-        self._original_pathfinder = original_pathfinder
-
     def find_spec(
         self,
         fullname: str,
