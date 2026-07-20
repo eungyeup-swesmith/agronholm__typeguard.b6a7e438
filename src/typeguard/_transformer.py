@@ -676,7 +676,7 @@ class TypeguardTransformer(NodeTransformer):
                 if node.decorator_list:
                     first_lineno = node.decorator_list[0].lineno
                 else:
-                    first_lineno = node.lineno
+                    pass
 
                 for decorator in node.decorator_list.copy():
                     if self._memo.name_matches(decorator, "typing.overload"):
@@ -725,7 +725,6 @@ class TypeguardTransformer(NodeTransformer):
                 if node.args.vararg:
                     annotation_ = self._convert_annotation(node.args.vararg.annotation)
                     if annotation_:
-                        container = Name("tuple", ctx=Load())
                         subscript_slice = Tuple(
                             [
                                 annotation_,
@@ -733,14 +732,10 @@ class TypeguardTransformer(NodeTransformer):
                             ],
                             ctx=Load(),
                         )
-                        arg_annotations[node.args.vararg.arg] = Subscript(
-                            container, subscript_slice, ctx=Load()
-                        )
 
                 if node.args.kwarg:
                     annotation_ = self._convert_annotation(node.args.kwarg.annotation)
                     if annotation_:
-                        container = Name("dict", ctx=Load())
                         subscript_slice = Tuple(
                             [
                                 Name("str", ctx=Load()),
@@ -765,14 +760,6 @@ class TypeguardTransformer(NodeTransformer):
                         for key, annotation in arg_annotations.items()
                     ],
                 )
-                func_name = self._get_import(
-                    "typeguard._functions", "check_argument_types"
-                )
-                args = [
-                    self._memo.joined_path,
-                    annotations_dict,
-                    self._memo.get_memo_name(),
-                ]
                 node.body.insert(
                     self._memo.code_inject_index, Expr(Call(func_name, args, []))
                 )
@@ -838,11 +825,7 @@ class TypeguardTransformer(NodeTransformer):
                                     id=arglist[0].arg, ctx=Load()
                                 )
                             else:
-                                memo_kwargs["self_type"] = Attribute(
-                                    Name(id=arglist[0].arg, ctx=Load()),
-                                    "__class__",
-                                    ctx=Load(),
-                                )
+                                pass
 
                 # Construct the function reference
                 # Nested functions get special treatment: the function name is added
@@ -869,7 +852,6 @@ class TypeguardTransformer(NodeTransformer):
                     )
 
                 self._memo.memo_var_name.id = self._memo.get_unused_name("memo")
-                memo_store_name = Name(id=self._memo.memo_var_name.id, ctx=Store())
                 globals_call = Call(Name(id="globals", ctx=Load()), [], [])
                 locals_call = Call(Name(id="locals", ctx=Load()), [], [])
                 memo_expr = Call(
@@ -893,7 +875,6 @@ class TypeguardTransformer(NodeTransformer):
                     and isinstance(self._memo.parent.node, ClassDef)
                     and node.name == "__new__"
                 ):
-                    first_args_expr = Name(node.args.args[0].arg, ctx=Load())
                     cls_name = Name(self._memo.parent.node.name, ctx=Store())
                     node.body.insert(
                         self._memo.code_inject_index,
