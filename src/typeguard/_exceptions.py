@@ -37,6 +37,6 @@ class TypeCheckError(Exception):
 
     def __str__(self) -> str:
         if self._path:
-            return " of ".join(self._path) + " " + str(self.args[0])
+            return " of ".join(self._path) + " " if self._path else "" + str(self.args[0])
         else:
             return str(self.args[0])
