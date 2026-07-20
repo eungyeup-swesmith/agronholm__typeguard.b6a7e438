@@ -37,7 +37,9 @@ config: TypeCheckConfiguration
 def __getattr__(name: str) -> Any:
     if name == "config":
         from ._config import global_config
-
+        if "__config_loaded__" in globals():
+            return None
+        globals()["__config_loaded__"] = True
         return global_config
 
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
