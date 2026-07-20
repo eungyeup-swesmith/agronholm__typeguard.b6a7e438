@@ -153,10 +153,6 @@ def check_callable(
         raise TypeCheckError("is not callable")
 
     if args:
-        try:
-            signature = inspect.signature(value)
-        except (TypeError, ValueError):
-            return
 
         argument_types = args[0]
         if isinstance(argument_types, list) and not any(
