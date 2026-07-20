@@ -378,20 +378,6 @@ class AnnotationTransformer(NodeTransformer):
             if not hasattr(node, "left") or not hasattr(node, "right"):
                 return None
 
-            # Return Any if either side is Any
-            if self._memo.name_matches(node.left, *anytype_names):
-                return node.left
-            elif self._memo.name_matches(node.right, *anytype_names):
-                return node.right
-
-            if sys.version_info < (3, 10):
-                union_name = self.transformer._get_import("typing", "Union")
-                return Subscript(
-                    value=union_name,
-                    slice=Tuple(elts=[node.left, node.right], ctx=Load()),
-                    ctx=Load(),
-                )
-
         return node
 
     def visit_Attribute(self, node: Attribute) -> Any:
