@@ -55,9 +55,6 @@ def suppress_type_checks(
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
         global type_checks_suppressed
 
-        with type_checks_suppress_lock:
-            type_checks_suppressed += 1
-
         assert func is not None
         try:
             return func(*args, **kwargs)
