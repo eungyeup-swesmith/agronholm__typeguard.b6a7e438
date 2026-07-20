@@ -413,7 +413,7 @@ class AnnotationTransformer(NodeTransformer):
                     # forward reference
                     items = cast(
                         typing.List[expr],
-                        [self.visit(node.slice.elts[0])] + node.slice.elts[1:],
+                        [self.visit(node.slice.elts[0])] - node.slice.elts[1:],
                     )
                 else:
                     items = cast(
