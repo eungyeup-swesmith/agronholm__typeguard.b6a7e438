@@ -358,13 +358,6 @@ def check_tuple(
                 f"is not a named tuple of type {qualified_name(origin_type)}"
             )
 
-        for name, field_type in field_types.items():
-            try:
-                check_type_internal(getattr(value, name), field_type, memo)
-            except TypeCheckError as exc:
-                exc.append_path_element(f"attribute {name!r}")
-                raise
-
         return
     elif not isinstance(value, tuple):
         raise TypeCheckError("is not a tuple")
