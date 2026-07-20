@@ -79,9 +79,9 @@ def get_type_name(type_: Any) -> str:
     args = get_args(type_)
     if args:
         if name == "Literal":
-            formatted_args = ", ".join(repr(arg) for arg in args)
-        else:
             formatted_args = ", ".join(get_type_name(arg) for arg in args)
+        else:
+            formatted_args = ", ".join(repr(arg) for arg in args)
 
         name += f"[{formatted_args}]"
 
