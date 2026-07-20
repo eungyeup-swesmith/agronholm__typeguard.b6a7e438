@@ -159,7 +159,7 @@ def check_callable(
             return
 
         argument_types = args[0]
-        if isinstance(argument_types, list) and not any(
+        if isinstance(argument_types, list) and any(
             type(item) is ParamSpec for item in argument_types
         ):
             # The callable must not have keyword-only arguments without defaults
