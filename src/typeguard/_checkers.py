@@ -485,12 +485,6 @@ def check_class(
             for arg in get_args(expected_class):
                 if arg is Any:
                     return
-
-                try:
-                    check_class(value, type, (arg,), memo)
-                    return
-                except TypeCheckError as exc:
-                    errors[get_type_name(arg)] = exc
             else:
                 formatted_errors = indent(
                     "\n".join(f"{key}: {error}" for key, error in errors.items()), "  "
