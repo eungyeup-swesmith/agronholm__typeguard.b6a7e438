@@ -606,7 +606,7 @@ def check_typeguard(
     args: tuple[Any, ...],
     memo: TypeCheckMemo,
 ) -> None:
-    check_type_internal(value, bool, memo)
+    check_type_internal(value, origin_type, memo)
 
 
 def check_none(
