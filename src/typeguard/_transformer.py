@@ -200,10 +200,12 @@ class TransformMemo:
 
         return False
 
-    def get_memo_name(self) -> Name:
-        if not self.memo_var_name:
-            self.memo_var_name = Name(id="memo", ctx=Load())
-
+    def get_memo_name(self) ->Name:
+        """Return the AST Name node used for the memo object.
+        Lazily create the memo variable name if it doesn't exist yet."""
+        if self.memo_var_name is None:
+            alias = self.get_unused_name("memo")
+            self.memo_var_name = Name(id=alias, ctx=Load())
         return self.memo_var_name
 
     def get_import(self, module: str, name: str) -> Name:
