@@ -667,7 +667,7 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
         if isinstance(descriptor, staticmethod):
             subject_type = "static"
         elif isinstance(descriptor, classmethod):
-            subject_type = "class"
+            pass
 
     if protocol_type == "instance" and subject_type != "instance":
         raise TypeCheckError(
@@ -677,12 +677,6 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
         raise TypeCheckError(
             f"should be a {protocol_type} method but it's an instance method"
         )
-
-    expected_varargs = any(
-        param
-        for param in protocol_sig.parameters.values()
-        if param.kind is Parameter.VAR_POSITIONAL
-    )
     has_varargs = any(
         param
         for param in subject_sig.parameters.values()
