@@ -135,35 +135,28 @@ class TransformMemo:
     configuration_overrides: dict[str, Any] = field(init=False, default_factory=dict)
     code_inject_index: int = field(init=False, default=0)
 
-    def __post_init__(self) -> None:
-        elements: list[str] = []
-        memo = self
-        while isinstance(memo.node, (ClassDef, FunctionDef, AsyncFunctionDef)):
-            elements.insert(0, memo.node.name)
-            if not memo.parent:
-                break
+    def __post_init__(self) ->None:
+        """Initialize derived fields for the transform memo."""
+        # joined_path is a string representation of the path, joined by dots
+        self.joined_path = Constant(".".join(self.path))
 
-            memo = memo.parent
-            if isinstance(memo.node, (FunctionDef, AsyncFunctionDef)):
-                elements.insert(0, "<locals>")
-
-        self.joined_path = Constant(".".join(elements))
-
-        # Figure out where to insert instrumentation code
-        if self.node:
-            for index, child in enumerate(self.node.body):
-                if isinstance(child, ImportFrom) and child.module == "__future__":
-                    # (module only) __future__ imports must come first
-                    continue
-                elif (
-                    isinstance(child, Expr)
-                    and isinstance(child.value, Constant)
-                    and isinstance(child.value.value, str)
-                ):
-                    continue  # docstring
-
-                self.code_inject_index = index
-                break
+        # Determine where to inject code:
+        # 1. Skip any top-of-file __future__ imports
+        # 2. Skip an optional module docstring
+        idx = 0
+        if self.node and hasattr(self.node, "body"):
+            body = self.node.body
+            # Skip future imports at the top
+            while idx < len(body) and isinstance(body[idx], ImportFrom) and getattr(body[idx], "module", None) == "__future__":
+                idx += 1
+            # Skip a possible docstring following the future imports
+            if idx < len(body) and isinstance(body[idx], Expr) and isinstance(
+                body[idx].value, Constant
+            ) and isinstance(body[idx].value.value, str):
+                idx += 1
+            self.code_inject_index = idx
+        else:
+            self.code_inject_index = 0
 
     def get_unused_name(self, name: str) -> str:
         memo: TransformMemo | None = self
