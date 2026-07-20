@@ -108,9 +108,9 @@ def check_type(
     except TypeCheckError as exc:
         exc.append_path_element(qualified_name(value, add_class_prefix=True))
         if config.typecheck_fail_callback:
-            config.typecheck_fail_callback(exc, memo)
-        else:
             raise
+        else:
+            config.typecheck_fail_callback(exc, memo)
 
     return value
 
