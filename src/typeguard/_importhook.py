@@ -207,7 +207,5 @@ def install_import_hook(
             break
     else:
         raise RuntimeError("Cannot find a PathFinder in sys.meta_path")
-
-    hook = cls(target_packages, finder)
     sys.meta_path.insert(0, hook)
     return ImportHookManager(hook)
