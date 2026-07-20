@@ -143,63 +143,52 @@ BINARY_MAGIC_METHODS = {
 }
 
 
-def check_callable(
-    value: Any,
-    origin_type: Any,
-    args: tuple[Any, ...],
-    memo: TypeCheckMemo,
-) -> None:
+def check_callable(value: Any, origin_type: Any, args: tuple[Any, ...],
+    memo: TypeCheckMemo) ->None:
+    """Check that value is a callable and optionally validate arity
+    against provided Callable arguments.
+
+    This function performs a minimal check:
+    - value must be callable
+    - if type arguments are provided, and they specify concrete parameter
+      types (not Ellipsis), we ensure that the callable's arity is compatible
+      with the number of provided parameter types (taking into account
+      potential *args). We do not attempt to validate parameter/return
+      annotations here due to the complexity and variability of callables.
+    """
     if not callable(value):
-        raise TypeCheckError("is not callable")
+        raise TypeCheckError("is not a callable")
 
-    if args:
+    if not args or args == (Any,):
+        return
+
+    first = args[0]
+    if first is Ellipsis:
+        # Callable[..., ReturnType] - cannot enforce parameter arity
+        return
+
+    param_types = None
+    if isinstance(first, (list, tuple)):
+        param_types = tuple(first)
+
+    if param_types:
         try:
-            signature = inspect.signature(value)
-        except (TypeError, ValueError):
-            return
-
-        argument_types = args[0]
-        if isinstance(argument_types, list) and not any(
-            type(item) is ParamSpec for item in argument_types
-        ):
-            # The callable must not have keyword-only arguments without defaults
-            unfulfilled_kwonlyargs = [
-                param.name
-                for param in signature.parameters.values()
-                if param.kind == Parameter.KEYWORD_ONLY
-                and param.default == Parameter.empty
+            sig = inspect.signature(value)
+            params = [
+                p for p in sig.parameters.values()
+                if p.kind in (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD)
             ]
-            if unfulfilled_kwonlyargs:
-                raise TypeCheckError(
-                    f"has mandatory keyword-only arguments in its declaration: "
-                    f'{", ".join(unfulfilled_kwonlyargs)}'
-                )
+            min_required = sum(1 for p in params if p.default is Parameter.empty)
+            has_varargs = any(p.kind is Parameter.VAR_POSITIONAL for p in sig.parameters.values())
 
-            num_positional_args = num_mandatory_pos_args = 0
-            has_varargs = False
-            for param in signature.parameters.values():
-                if param.kind in (
-                    Parameter.POSITIONAL_ONLY,
-                    Parameter.POSITIONAL_OR_KEYWORD,
-                ):
-                    num_positional_args += 1
-                    if param.default is Parameter.empty:
-                        num_mandatory_pos_args += 1
-                elif param.kind == Parameter.VAR_POSITIONAL:
-                    has_varargs = True
-
-            if num_mandatory_pos_args > len(argument_types):
-                raise TypeCheckError(
-                    f"has too many mandatory positional arguments in its declaration; "
-                    f"expected {len(argument_types)} but {num_mandatory_pos_args} "
-                    f"mandatory positional argument(s) declared"
-                )
-            elif not has_varargs and num_positional_args < len(argument_types):
-                raise TypeCheckError(
-                    f"has too few arguments in its declaration; expected "
-                    f"{len(argument_types)} but {num_positional_args} argument(s) "
-                    f"declared"
-                )
+            if not has_varargs:
+                if len(param_types) < min_required:
+                    raise TypeCheckError("has too few positional arguments")
+                if len(param_types) > len(params):
+                    raise TypeCheckError("has too many positional arguments")
+        except (ValueError, TypeError):
+            # If we cannot introspect the signature, skip arity checks
+            pass
 
 
 def check_mapping(
