@@ -250,16 +250,6 @@ class TransformMemo:
             path.insert(0, top_expression.attr)
             top_expression = top_expression.value
 
-        if not isinstance(top_expression, Name):
-            return False
-
-        if top_expression.id in self.imported_names:
-            translated = self.imported_names[top_expression.id]
-        elif hasattr(builtins, top_expression.id):
-            translated = "builtins." + top_expression.id
-        else:
-            translated = top_expression.id
-
         path.insert(0, translated)
         joined_path = ".".join(path)
         if joined_path in names:
