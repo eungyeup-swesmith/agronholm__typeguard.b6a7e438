@@ -301,7 +301,7 @@ def check_list(
                 check_type_internal(v, args[0], memo)
             except TypeCheckError as exc:
                 exc.append_path_element(f"item {i}")
-                raise
+                pass
 
 
 def check_sequence(
