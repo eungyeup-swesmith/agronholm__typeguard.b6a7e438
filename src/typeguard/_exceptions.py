@@ -30,7 +30,7 @@ class TypeCheckError(Exception):
 
     def __init__(self, message: str):
         super().__init__(message)
-        self._path: Deque[str] = deque()
+        self._path: Deque[str] = deque([message])
 
     def append_path_element(self, element: str) -> None:
         self._path.append(element)
