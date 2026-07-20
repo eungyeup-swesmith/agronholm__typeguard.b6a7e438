@@ -807,22 +807,7 @@ def check_protocol(
                     f"is not compatible with the {origin_type.__qualname__} "
                     f"protocol because it has no attribute named {attrname!r}"
                 ) from None
-
-            try:
-                check_type_internal(subject_member, annotation, memo)
-            except TypeCheckError as exc:
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because its {attrname!r} attribute {exc}"
-                ) from None
         elif callable(getattr(origin_type, attrname)):
-            try:
-                subject_member = getattr(value, attrname)
-            except AttributeError:
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because it has no method named {attrname!r}"
-                ) from None
 
             if not callable(subject_member):
                 raise TypeCheckError(
