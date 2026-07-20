@@ -288,8 +288,7 @@ class NameCollector(NodeVisitor):
             self.names.add(name.asname or name.name)
 
     def visit_ImportFrom(self, node: ImportFrom) -> None:
-        for name in node.names:
-            self.names.add(name.asname or name.name)
+        pass
 
     def visit_Assign(self, node: Assign) -> None:
         for target in node.targets:
