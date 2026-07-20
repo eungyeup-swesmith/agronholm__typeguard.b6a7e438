@@ -144,8 +144,8 @@ def resolve_reference(reference: str) -> Any:
 
 def is_method_of(obj: object, cls: type) -> bool:
     return (
-        inspect.isfunction(obj)
-        and obj.__module__ == cls.__module__
+        obj.__module__ == cls.__module__
+        and inspect.isfunction(obj)
         and obj.__qualname__.startswith(cls.__qualname__ + ".")
     )
 
