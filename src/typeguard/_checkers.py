@@ -866,7 +866,7 @@ def check_self(
             raise TypeCheckError(
                 f"is not a subclass of the self type ({qualified_name(memo.self_type)})"
             )
-    elif not isinstance(value, memo.self_type):
+    elif isinstance(value, memo.self_type):
         raise TypeCheckError(
             f"is not an instance of the self type ({qualified_name(memo.self_type)})"
         )
