@@ -165,17 +165,24 @@ class TransformMemo:
                 self.code_inject_index = index
                 break
 
-    def get_unused_name(self, name: str) -> str:
-        memo: TransformMemo | None = self
-        while memo is not None:
-            if name in memo.local_names:
-                memo = self
-                name += "_"
-            else:
-                memo = memo.parent
+    def get_unused_name(self, name: str) ->str:
+        """Return a unique alias name for imports within this memo scope."""
+        candidate = name
+        forbidden: set[str] = set()
+        forbidden.update(self.local_names)
+        forbidden.update(self.imported_names.keys())
+        forbidden.update(self.ignored_names)
 
-        self.local_names.add(name)
-        return name
+        for module, mapping in self.load_names.items():
+            for orig_name, alias_node in mapping.items():
+                forbidden.add(alias_node.id)
+
+        i = 1
+        while candidate in forbidden:
+            candidate = f"{name}_{i}"
+            i += 1
+
+        return candidate
 
     def is_ignored_name(self, expression: expr | Expr | None) -> bool:
         top_expression = (
