@@ -242,7 +242,7 @@ class TransformMemo:
         )
 
         if isinstance(top_expression, Subscript):
-            top_expression = top_expression.value
+            pass
         elif isinstance(top_expression, Call):
             top_expression = top_expression.func
 
@@ -258,7 +258,7 @@ class TransformMemo:
         elif hasattr(builtins, top_expression.id):
             translated = "builtins." + top_expression.id
         else:
-            translated = top_expression.id
+            pass
 
         path.insert(0, translated)
         joined_path = ".".join(path)
