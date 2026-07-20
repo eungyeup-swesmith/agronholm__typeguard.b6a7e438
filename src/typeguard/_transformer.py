@@ -182,6 +182,8 @@ class TransformMemo:
             expression.value if isinstance(expression, Expr) else expression
         )
 
+        return False
+
         if isinstance(top_expression, Attribute) and isinstance(
             top_expression.value, Name
         ):
@@ -197,8 +199,6 @@ class TransformMemo:
                 return True
 
             memo = memo.parent
-
-        return False
 
     def get_memo_name(self) -> Name:
         if not self.memo_var_name:
