@@ -47,18 +47,12 @@ def check_type(
 ) -> Any: ...
 
 
-def check_type(
-    value: object,
-    expected_type: Any,
-    *,
-    forward_ref_policy: ForwardRefPolicy = TypeCheckConfiguration().forward_ref_policy,
-    typecheck_fail_callback: TypeCheckFailCallback | None = (
-        TypeCheckConfiguration().typecheck_fail_callback
-    ),
-    collection_check_strategy: CollectionCheckStrategy = (
-        TypeCheckConfiguration().collection_check_strategy
-    ),
-) -> Any:
+def check_type(value: object, expected_type: Any, *, forward_ref_policy:
+    ForwardRefPolicy=TypeCheckConfiguration().forward_ref_policy,
+    typecheck_fail_callback: (TypeCheckFailCallback | None)=
+    TypeCheckConfiguration().typecheck_fail_callback,
+    collection_check_strategy: CollectionCheckStrategy=
+    TypeCheckConfiguration().collection_check_strategy) ->Any:
     """
     Ensure that ``value`` matches ``expected_type``.
 
@@ -89,30 +83,50 @@ def check_type(
     :raises TypeCheckError: if there is a type mismatch
 
     """
-    if type(expected_type) is tuple:
-        expected_type = Union[expected_type]
-
-    config = TypeCheckConfiguration(
-        forward_ref_policy=forward_ref_policy,
-        typecheck_fail_callback=typecheck_fail_callback,
-        collection_check_strategy=collection_check_strategy,
-    )
-
-    if _suppression.type_checks_suppressed or expected_type is Any:
+    if _suppression.type_checks_suppressed:
         return value
 
-    frame = sys._getframe(1)
-    memo = TypeCheckMemo(frame.f_globals, frame.f_locals, config=config)
+    # Try to form a memo from the current stack frame
     try:
-        check_type_internal(value, expected_type, memo)
-    except TypeCheckError as exc:
-        exc.append_path_element(qualified_name(value, add_class_prefix=True))
-        if config.typecheck_fail_callback:
-            config.typecheck_fail_callback(exc, memo)
-        else:
-            raise
+        memo = TypeCheckMemo.from_frame(sys._getframe(1))  # type: ignore[attr-defined]
+    except Exception:
+        # Fallback: create a default memo and attempt to configure it
+        try:
+            memo = TypeCheckMemo()  # type: ignore[arg-type]
+            memo.config = TypeCheckConfiguration(
+                forward_ref_policy=forward_ref_policy,
+                typecheck_fail_callback=typecheck_fail_callback,
+                collection_check_strategy=collection_check_strategy,
+            )
+        except Exception:
+            # As a last resort, create memo without special config
+            memo = TypeCheckMemo()  # type: ignore[arg-type]
 
-    return value
+            # If possible, set config attributes directly (best effort)
+            cfg = getattr(memo, "config", None)
+            if cfg is not None:
+                try:
+                    cfg.forward_ref_policy = forward_ref_policy
+                    cfg.typecheck_fail_callback = typecheck_fail_callback
+                    cfg.collection_check_strategy = collection_check_strategy
+                except Exception:
+                    pass
+
+    try:
+        return check_type_internal(value, expected_type, memo)
+    except TypeCheckError as exc:
+        # If an explicit callback is provided, use it
+        if typecheck_fail_callback:
+            typecheck_fail_callback(exc, memo)
+        else:
+            # Otherwise, fall back to the memo's configured callback if present
+            cb = getattr(getattr(memo, "config", None), "typecheck_fail_callback", None)
+            if cb:
+                cb(exc, memo)
+            else:
+                raise
+        # In the presence of a callback, do not raise; return the original value
+        return value
 
 
 def check_argument_types(
