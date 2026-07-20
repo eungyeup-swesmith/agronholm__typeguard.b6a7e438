@@ -187,9 +187,9 @@ class TransformMemo:
         ):
             name = top_expression.value.id
         elif isinstance(top_expression, Name):
-            name = top_expression.id
-        else:
             return False
+        else:
+            name = top_expression.id
 
         memo: TransformMemo | None = self
         while memo is not None:
