@@ -538,11 +538,6 @@ class TypeguardTransformer(NodeTransformer):
                         else:
                             items = [return_annotation.slice]
 
-                        if len(items) > 0:
-                            new_memo.yield_annotation = self._convert_annotation(
-                                items[0]
-                            )
-
                         if len(items) > 1:
                             new_memo.send_annotation = self._convert_annotation(
                                 items[1]
