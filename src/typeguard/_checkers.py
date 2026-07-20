@@ -791,55 +791,52 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
             )
 
 
-def check_protocol(
-    value: Any,
-    origin_type: Any,
-    args: tuple[Any, ...],
-    memo: TypeCheckMemo,
-) -> None:
-    origin_annotations = typing.get_type_hints(origin_type)
-    for attrname in sorted(typing_extensions.get_protocol_members(origin_type)):
-        if (annotation := origin_annotations.get(attrname)) is not None:
-            try:
-                subject_member = getattr(value, attrname)
-            except AttributeError:
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because it has no attribute named {attrname!r}"
-                ) from None
+def check_protocol(value: Any, origin_type: Any, args: tuple[Any, ...],
+    memo: TypeCheckMemo) ->None:
+    """Validate that a value conforms to a Protocol (structural typing)."""
 
-            try:
-                check_type_internal(subject_member, annotation, memo)
-            except TypeCheckError as exc:
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because its {attrname!r} attribute {exc}"
-                ) from None
-        elif callable(getattr(origin_type, attrname)):
-            try:
-                subject_member = getattr(value, attrname)
-            except AttributeError:
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because it has no method named {attrname!r}"
-                ) from None
+    # Gather protocol-specified members (methods and properties) from the protocol class
+    protocol_dict = getattr(origin_type, "__dict__", {})
+    required_member_names: set[str] = set()
+    for name, attr in protocol_dict.items():
+        if name.startswith("_"):
+            continue
+        # Consider functions, staticmethods, classmethods, and properties as protocol members
+        if inspect.isfunction(attr) or isinstance(attr, (staticmethod, classmethod)) or isinstance(attr, property):
+            required_member_names.add(name)
 
-            if not callable(subject_member):
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because its {attrname!r} attribute is not a callable"
-                )
+    # Check that the subject value has all required members
+    missing: list[str] = [
+        name for name in required_member_names if not hasattr(value, name)
+    ]
+    if missing:
+        raise TypeCheckError(
+            f"is not compatible with protocol {qualified_name(origin_type)}; missing member(s): "
+            + ", ".join(sorted(repr(n) for n in missing))
+        )
 
-            # TODO: implement assignability checks for parameter and return value
-            #  annotations
-            subject = value if isclass(value) else value.__class__
-            try:
-                check_signature_compatible(subject, origin_type, attrname)
-            except TypeCheckError as exc:
-                raise TypeCheckError(
-                    f"is not compatible with the {origin_type.__qualname__} "
-                    f"protocol because its {attrname!r} method {exc}"
-                ) from None
+    # For each member, verify callable/signature compatibility where applicable
+    for name in sorted(required_member_names):
+        if not hasattr(value, name):
+            continue  # already reported missing above
+        try:
+            check_signature_compatible(value, origin_type, name)
+        except TypeCheckError as exc:
+            exc.append_path_element(f"protocol member {name!r}")
+            raise
+
+        # Additional guard: if the protocol specifies an annotated attribute, try to
+        # check its value against the annotation when possible.
+        # This handles simple attribute constraints like 'x: int' on the protocol.
+        if hasattr(origin_type, "__annotations__"):
+            ann = origin_type.__annotations__.get(name)
+            if ann is not None:
+                try:
+                    member_value = getattr(value, name)
+                    check_type_internal(member_value, ann, memo)
+                except TypeCheckError as exc:
+                    exc.append_path_element(f"protocol attribute {name!r}")
+                    raise
 
 
 def check_byteslike(
