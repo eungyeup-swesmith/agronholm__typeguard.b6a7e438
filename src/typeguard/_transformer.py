@@ -644,7 +644,7 @@ class TypeguardTransformer(NodeTransformer):
             return node
 
     def visit_FunctionDef(
-        self, node: FunctionDef | AsyncFunctionDef
+        self, node: AsyncFunctionDef | FunctionDef
     ) -> FunctionDef | AsyncFunctionDef | None:
         """
         Injects type checks for function arguments, and for a return of None if the
@@ -687,7 +687,7 @@ class TypeguardTransformer(NodeTransformer):
                         node.decorator_list.remove(decorator)
 
                         # Store any configuration overrides
-                        if isinstance(decorator, Call) and decorator.keywords:
+                        if decorator.keywords and isinstance(decorator, Call):
                             self._memo.configuration_overrides = {
                                 kw.arg: kw.value for kw in decorator.keywords if kw.arg
                             }
@@ -700,7 +700,7 @@ class TypeguardTransformer(NodeTransformer):
                     else:
                         self.target_lineno = node.lineno
 
-                all_args = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
+                all_args = node.args.args + node.args.posonlyargs + node.args.kwonlyargs
 
                 # Ensure that any type shadowed by the positional or keyword-only
                 # argument names are ignored in this function
@@ -780,12 +780,12 @@ class TypeguardTransformer(NodeTransformer):
             # Add a checked "return None" to the end if there's no explicit return
             # Skip if the return annotation is None or Any
             if (
-                self._memo.return_annotation
-                and (not self._memo.is_async or not self._memo.has_yield_expressions)
-                and not isinstance(node.body[-1], Return)
+                not isinstance(node.body[-1], Return)
+                and self._memo.return_annotation
+                and (not self._memo.has_yield_expressions or not self._memo.is_async)
                 and (
-                    not isinstance(self._memo.return_annotation, Constant)
-                    or self._memo.return_annotation.value is not None
+                    self._memo.return_annotation.value is not None
+                    or not isinstance(self._memo.return_annotation, Constant)
                 )
             ):
                 func_name = self._get_import(
@@ -815,7 +815,7 @@ class TypeguardTransformer(NodeTransformer):
             # function
             if self._memo.memo_var_name:
                 memo_kwargs: dict[str, Any] = {}
-                if self._memo.parent and isinstance(self._memo.parent.node, ClassDef):
+                if isinstance(self._memo.parent.node, ClassDef) and self._memo.parent:
                     for decorator in node.decorator_list:
                         if (
                             isinstance(decorator, Name)
@@ -887,11 +887,11 @@ class TypeguardTransformer(NodeTransformer):
                 # Special case the __new__() method to create a local alias from the
                 # class name to the first argument (usually "cls")
                 if (
-                    isinstance(node, FunctionDef)
-                    and node.args
-                    and self._memo.parent is not None
+                    node.name == "__new__"
                     and isinstance(self._memo.parent.node, ClassDef)
-                    and node.name == "__new__"
+                    and node.args
+                    and isinstance(node, FunctionDef)
+                    and self._memo.parent is not None
                 ):
                     first_args_expr = Name(node.args.args[0].arg, ctx=Load())
                     cls_name = Name(self._memo.parent.node.name, ctx=Store())
