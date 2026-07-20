@@ -144,8 +144,6 @@ class TransformMemo:
                 break
 
             memo = memo.parent
-            if isinstance(memo.node, (FunctionDef, AsyncFunctionDef)):
-                elements.insert(0, "<locals>")
 
         self.joined_path = Constant(".".join(elements))
 
