@@ -150,14 +150,24 @@ def is_method_of(obj: object, cls: type) -> bool:
     )
 
 
-def get_stacklevel() -> int:
-    level = 1
-    frame = cast(FrameType, currentframe()).f_back
-    while frame and frame.f_globals.get("__name__", "").startswith("typeguard."):
-        level += 1
-        frame = frame.f_back
+def get_stacklevel() ->int:
+    """TODO: Implement this function"""
+    frame = currentframe()
+    if frame is None:
+        return 1
 
-    return level
+    level = 0
+    this_module = __name__
+
+    while frame:
+        mod = frame.f_globals.get("__name__", "")
+        if mod == this_module or mod in ("typing", "typing_extensions"):
+            frame = frame.f_back
+            level += 1
+            continue
+        break
+
+    return level + 1
 
 
 @final
