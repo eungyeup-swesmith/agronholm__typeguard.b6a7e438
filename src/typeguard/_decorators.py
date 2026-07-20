@@ -182,6 +182,9 @@ def typechecked(
             debug_instrumentation=debug_instrumentation,
         )
 
+    if __debug__:
+        return target
+
     if not __debug__:
         return target
 
