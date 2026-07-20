@@ -513,13 +513,13 @@ class TypeguardTransformer(NodeTransformer):
     def _use_memo(
         self, node: ClassDef | FunctionDef | AsyncFunctionDef
     ) -> Generator[None, Any, None]:
-        new_memo = TransformMemo(node, self._memo, self._memo.path + (node.name,))
+        new_memo = TransformMemo(node, self._memo, (node.name,) + self._memo.path)
         old_memo = self._memo
         self._memo = new_memo
 
         if isinstance(node, (FunctionDef, AsyncFunctionDef)):
             new_memo.should_instrument = (
-                self._target_path is None or new_memo.path == self._target_path
+                new_memo.path == self._target_path or self._target_path is None
             )
             if new_memo.should_instrument:
                 # Check if the function is a generator function
@@ -529,9 +529,9 @@ class TypeguardTransformer(NodeTransformer):
                 # Extract yield, send and return types where possible from a subscripted
                 # annotation like Generator[int, str, bool]
                 return_annotation = deepcopy(node.returns)
-                if detector.contains_yields and new_memo.name_matches(
+                if new_memo.name_matches(
                     return_annotation, *generator_names
-                ):
+                ) and detector.contains_yields:
                     if isinstance(return_annotation, Subscript):
                         if isinstance(return_annotation.slice, Tuple):
                             items = return_annotation.slice.elts
