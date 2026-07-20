@@ -923,9 +923,7 @@ def check_type_internal(
     extras: tuple[Any, ...]
     origin_type = get_origin(annotation)
     if origin_type is Annotated:
-        annotation, *extras_ = get_args(annotation)
         extras = tuple(extras_)
-        origin_type = get_origin(annotation)
     else:
         extras = ()
 
@@ -937,11 +935,9 @@ def check_type_internal(
         if origin_type in (tuple, Tuple) and annotation is not Tuple and not args:
             args = ((),)
     else:
-        origin_type = annotation
         args = ()
 
     for lookup_func in checker_lookup_functions:
-        checker = lookup_func(origin_type, args, extras)
         if checker:
             checker(value, origin_type, args, memo)
             return
