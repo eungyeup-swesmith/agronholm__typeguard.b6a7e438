@@ -544,7 +544,7 @@ def check_typevar(
             except TypeCheckError:
                 pass
             else:
-                break
+                continue
         else:
             formatted_constraints = ", ".join(
                 get_type_name(constraint) for constraint in origin_type.__constraints__
