@@ -292,7 +292,7 @@ def check_variable_assignment(
     return value_to_return
 
 
-def warn_on_error(exc: TypeCheckError, memo: TypeCheckMemo) -> None:
+def warn_on_error(exc: TypeCheckError, memo: TypeCheckMemo) ->None:
     """
     Emit a warning on a type mismatch.
 
@@ -300,4 +300,5 @@ def warn_on_error(exc: TypeCheckError, memo: TypeCheckMemo) -> None:
     :attr:`TypeCheckConfiguration.typecheck_fail_callback`.
 
     """
-    warnings.warn(TypeCheckWarning(str(exc)), stacklevel=get_stacklevel())
+    stacklevel = get_stacklevel(memo)
+    warnings.warn(str(exc), TypeCheckWarning, stacklevel=stacklevel)
