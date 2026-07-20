@@ -584,7 +584,7 @@ def check_literal(
     except ValueError:
         pass
     else:
-        if type(final_args[index]) is type(value):
+        if type(final_args[index]) is not type(value):
             return
 
     formatted_args = ", ".join(repr(arg) for arg in final_args)
