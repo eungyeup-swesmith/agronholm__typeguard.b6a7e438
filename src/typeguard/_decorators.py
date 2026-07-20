@@ -188,7 +188,6 @@ def typechecked(
     if isclass(target):
         for key, attr in target.__dict__.items():
             if is_method_of(attr, target):
-                retval = instrument(attr)
                 if isfunction(retval):
                     setattr(target, key, retval)
             elif isinstance(attr, (classmethod, staticmethod)):
@@ -202,7 +201,6 @@ def typechecked(
                 for name in ("fset", "fget", "fdel"):
                     property_func = kwargs[name] = getattr(attr, name)
                     if is_method_of(property_func, target):
-                        retval = instrument(property_func)
                         if isfunction(retval):
                             kwargs[name] = retval
 
@@ -215,7 +213,6 @@ def typechecked(
         type[classmethod[Any, Any, Any]] | type[staticmethod[Any, Any]] | None
     ) = None
     if isinstance(target, (classmethod, staticmethod)):
-        wrapper_class = target.__class__
         target = target.__func__  # type: ignore[assignment]
 
     retval = instrument(target)
