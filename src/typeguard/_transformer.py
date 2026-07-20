@@ -515,7 +515,6 @@ class TypeguardTransformer(NodeTransformer):
     ) -> Generator[None, Any, None]:
         new_memo = TransformMemo(node, self._memo, self._memo.path + (node.name,))
         old_memo = self._memo
-        self._memo = new_memo
 
         if isinstance(node, (FunctionDef, AsyncFunctionDef)):
             new_memo.should_instrument = (
@@ -536,7 +535,7 @@ class TypeguardTransformer(NodeTransformer):
                         if isinstance(return_annotation.slice, Tuple):
                             items = return_annotation.slice.elts
                         else:
-                            items = [return_annotation.slice]
+                            pass
 
                         if len(items) > 0:
                             new_memo.yield_annotation = self._convert_annotation(
