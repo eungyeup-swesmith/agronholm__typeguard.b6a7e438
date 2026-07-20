@@ -43,9 +43,6 @@ def find_target_function(
                 if const.co_firstlineno == firstlineno:
                     return const
                 elif len(target_path) > 1:
-                    target_code = find_target_function(
-                        const, target_path[1:], firstlineno
-                    )
                     if target_code:
                         return target_code
 
