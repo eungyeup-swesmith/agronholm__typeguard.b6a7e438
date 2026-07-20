@@ -523,35 +523,72 @@ def check_instance(
         raise TypeCheckError(f"is not an instance of {qualified_name(origin_type)}")
 
 
-def check_typevar(
-    value: Any,
-    origin_type: TypeVar,
-    args: tuple[Any, ...],
-    memo: TypeCheckMemo,
-    *,
-    subclass_check: bool = False,
-) -> None:
-    if origin_type.__bound__ is not None:
-        annotation = (
-            Type[origin_type.__bound__] if subclass_check else origin_type.__bound__
-        )
-        check_type_internal(value, annotation, memo)
-    elif origin_type.__constraints__:
-        for constraint in origin_type.__constraints__:
-            annotation = Type[constraint] if subclass_check else constraint
-            try:
-                check_type_internal(value, annotation, memo)
-            except TypeCheckError:
-                pass
-            else:
-                break
-        else:
-            formatted_constraints = ", ".join(
-                get_type_name(constraint) for constraint in origin_type.__constraints__
-            )
+def check_typevar(value: Any, origin_type: TypeVar, args: tuple[Any, ...],
+    memo: TypeCheckMemo, *, subclass_check: bool=False) ->None:
+    """Implement TypeVar handling: constraints, bounds, and optional subclass checks.
+
+    - If the TypeVar has constraints, verify that the value satisfies at least one constraint.
+      If subclass_check is True, require the value (a class) to be a subclass of one of the constraints.
+      Otherwise, use the standard type checking against each constraint.
+
+    - If the TypeVar has a bound and no constraints, verify the value against the bound.
+      If subclass_check is True, require the value to be a subclass of the bound.
+
+    - If neither constraints nor bound are specified, accept any value.
+    """
+    if not isinstance(origin_type, TypeVar):
+        return
+
+    constraints = getattr(origin_type, "__constraints__", ())
+    bound = getattr(origin_type, "__bound__", None)
+
+    if constraints:
+        if subclass_check:
+            # Expect value to be a class and check subclass relationship
+            if not isinstance(value, type):
+                raise TypeCheckError(
+                    f"is not a subclass of any of the constraints for {qualified_name(origin_type)}"
+                )
+            for c in constraints:
+                try:
+                    if issubclass(value, c):
+                        return
+                except TypeError:
+                    # If c is not a class or issubclass check fails for other reasons
+                    continue
+            names = ", ".join(get_type_name(c) for c in constraints)
             raise TypeCheckError(
-                f"does not match any of the constraints " f"({formatted_constraints})"
+                f"is not a subclass of any of the constraints: {names}"
             )
+        else:
+            # Try checking the value against each constraint
+            for c in constraints:
+                try:
+                    check_type_internal(value, c, memo)
+                    return
+                except TypeCheckError:
+                    continue
+            names = ", ".join(get_type_name(c) for c in constraints)
+            raise TypeCheckError(
+                f"is not an instance of any of the constraints: {names}"
+            )
+    elif bound is not None:
+        if subclass_check:
+            if not isinstance(value, type):
+                raise TypeCheckError(
+                    f"is not a subclass of {qualified_name(bound)}"
+                )
+            if issubclass(value, bound):
+                return
+            raise TypeCheckError(
+                f"is not a subclass of {qualified_name(bound)}"
+            )
+        else:
+            check_type_internal(value, bound, memo)
+            return
+    else:
+        # No constraints or bound; any value is acceptable
+        return
 
 
 def _is_literal_type(typ: object) -> bool:
