@@ -34,13 +34,14 @@ for value in list(locals().values()):
 config: TypeCheckConfiguration
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str) ->Any:
+    """Dynamically provide the module-level config object on first access."""
     if name == "config":
-        from ._config import global_config
-
-        return global_config
-
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        global config
+        if not isinstance(globals().get("config"), TypeCheckConfiguration):
+            config = TypeCheckConfiguration()
+        return config
+    raise AttributeError(name)
 
 
 # Automatically load checker lookup functions unless explicitly disabled
