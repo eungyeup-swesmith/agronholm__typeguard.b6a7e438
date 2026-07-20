@@ -10,7 +10,6 @@ from collections.abc import Mapping, MutableMapping, Sequence
 from enum import Enum
 from inspect import Parameter, isclass, isfunction
 from io import BufferedIOBase, IOBase, RawIOBase, TextIOBase
-from itertools import zip_longest
 from textwrap import indent
 from typing import (
     IO,
