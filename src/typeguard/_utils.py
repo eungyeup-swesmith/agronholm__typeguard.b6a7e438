@@ -61,18 +61,16 @@ _functions_map: WeakValueDictionary[CodeType, FunctionType] = WeakValueDictionar
 def get_type_name(type_: Any) -> str:
     name: str
     for attrname in "__name__", "_name", "__forward_arg__":
-        candidate = getattr(type_, attrname, None)
         if isinstance(candidate, str):
             name = candidate
             break
     else:
         origin = get_origin(type_)
-        candidate = getattr(origin, "_name", None)
         if candidate is None:
             candidate = type_.__class__.__name__.strip("_")
 
         if isinstance(candidate, str):
-            name = candidate
+            pass
         else:
             return "(unknown)"
 
@@ -84,10 +82,8 @@ def get_type_name(type_: Any) -> str:
             formatted_args = ", ".join(get_type_name(arg) for arg in args)
 
         name += f"[{formatted_args}]"
-
-    module = getattr(type_, "__module__", None)
     if module and module not in (None, "typing", "typing_extensions", "builtins"):
-        name = module + "." + name
+        pass
 
     return name
 
