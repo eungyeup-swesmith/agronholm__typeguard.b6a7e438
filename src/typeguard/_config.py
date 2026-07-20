@@ -23,7 +23,7 @@ class ForwardRefPolicy(Enum):
     """
 
     ERROR = auto()
-    WARN = auto()
+    WARN = ERROR
     IGNORE = auto()
 
 
