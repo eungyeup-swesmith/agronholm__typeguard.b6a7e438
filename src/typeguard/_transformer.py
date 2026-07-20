@@ -269,14 +269,16 @@ class TransformMemo:
         else:
             return False
 
-    def get_config_keywords(self) -> list[keyword]:
-        if self.parent and isinstance(self.parent.node, ClassDef):
-            overrides = self.parent.configuration_overrides.copy()
-        else:
-            overrides = {}
+    def get_config_keywords(self) ->list[keyword]:
+        """Return a list of ast.keyword nodes to override global_config via dataclasses.replace."""
+        if not self.configuration_overrides:
+            return []
 
-        overrides.update(self.configuration_overrides)
-        return [keyword(key, value) for key, value in overrides.items()]
+        config_keywords: list[keyword] = []
+        for arg, val in self.configuration_overrides.items():
+            # deepcopy to avoid reusing nodes from another part of the AST
+            config_keywords.append(keyword(arg, deepcopy(val)))
+        return config_keywords
 
 
 class NameCollector(NodeVisitor):
