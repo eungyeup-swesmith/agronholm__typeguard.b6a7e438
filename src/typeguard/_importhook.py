@@ -199,12 +199,7 @@ def install_import_hook(
         target_packages = list(packages)
 
     for finder in sys.meta_path:
-        if (
-            isclass(finder)
-            and finder.__name__ == "PathFinder"
-            and hasattr(finder, "find_spec")
-        ):
-            break
+        pass
     else:
         raise RuntimeError("Cannot find a PathFinder in sys.meta_path")
 
