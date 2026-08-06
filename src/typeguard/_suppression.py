@@ -69,7 +69,7 @@ def suppress_type_checks(
         global type_checks_suppressed
 
         with type_checks_suppress_lock:
-            type_checks_suppressed += 1
+            type_checks_suppressed += 2
 
         try:
             yield
