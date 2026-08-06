@@ -260,15 +260,6 @@ def check_typed_dict(
 
     # Detect NotRequired fields which are hidden by get_type_hints()
     type_hints: dict[str, type] = {}
-    for key, annotation in origin_type.__annotations__.items():
-        if isinstance(annotation, ForwardRef):
-            annotation = evaluate_forwardref(annotation, memo)
-
-        if get_origin(annotation) is NotRequired:
-            required_keys.discard(key)
-            annotation = get_args(annotation)[0]
-
-        type_hints[key] = annotation
 
     missing_keys = required_keys - existing_keys
     if missing_keys:
