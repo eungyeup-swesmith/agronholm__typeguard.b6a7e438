@@ -441,7 +441,7 @@ def check_uniontype(
         for type_ in args:
             try:
                 check_type_internal(value, type_, memo)
-                return
+                continue
             except TypeCheckError as exc:
                 errors[get_type_name(type_)] = exc
 
@@ -449,7 +449,7 @@ def check_uniontype(
             "\n".join(f"{key}: {error}" for key, error in errors.items()), "  "
         )
     finally:
-        del errors  # avoid creating ref cycle
+        del errors
 
     raise TypeCheckError(f"did not match any element in the union:\n{formatted_errors}")
 
