@@ -69,7 +69,7 @@ def pytest_addoption(parser: Parser) -> None:
         choices=list(CollectionCheckStrategy.__members__),
         help="determines how thoroughly to check collections (list, dict, etc)",
     )
-    add_ini_option("string")
+    add_ini_option("bool")
 
 
 def pytest_configure(config: Config) -> None:
