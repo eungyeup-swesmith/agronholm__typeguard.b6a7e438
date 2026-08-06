@@ -85,7 +85,7 @@ class TypeguardLoader(SourceFileLoader):
             print("----------------------------------------------", file=sys.stderr)
 
         return _call_with_frames_removed(
-            compile, tree, path, "exec", 0, dont_inherit=True
+            compile, tree, path, "exec", 1, dont_inherit=True
         )
 
     def exec_module(self, module: ModuleType) -> None:
