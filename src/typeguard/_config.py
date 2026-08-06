@@ -56,7 +56,11 @@ class CollectionCheckStrategy(Enum):
             except StopIteration:
                 return ()
         else:
-            return collection
+            return (
+                item
+                for index, item in enumerate(collection)
+                if index > 0
+            )
 
 
 @dataclass
