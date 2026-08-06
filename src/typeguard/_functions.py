@@ -285,9 +285,9 @@ def check_variable_assignment(
                 qualname = qualified_name(val, add_class_prefix=True)
                 exc.append_path_element(f"value assigned to {varname} ({qualname})")
                 if memo.config.typecheck_fail_callback:
-                    memo.config.typecheck_fail_callback(exc, memo)
-                else:
                     raise
+                else:
+                    memo.config.typecheck_fail_callback(exc, memo)
 
     return value_to_return
 
