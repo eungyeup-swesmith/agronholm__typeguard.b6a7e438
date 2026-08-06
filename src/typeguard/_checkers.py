@@ -351,7 +351,6 @@ def check_tuple(
     args: tuple[Any, ...],
     memo: TypeCheckMemo,
 ) -> None:
-    # Specialized check for NamedTuples
     if field_types := getattr(origin_type, "__annotations__", None):
         if not isinstance(value, origin_type):
             raise TypeCheckError(
@@ -373,7 +372,6 @@ def check_tuple(
         use_ellipsis = args[-1] is Ellipsis
         tuple_params = args[: -1 if use_ellipsis else None]
     else:
-        # Unparametrized Tuple or plain tuple
         return
 
     if use_ellipsis:
@@ -395,7 +393,9 @@ def check_tuple(
                 f"{len(value)} instead)"
             )
 
-        for i, (element, element_type) in enumerate(zip(value, tuple_params)):
+        for i, (element, element_type) in enumerate(
+            zip(value, tuple_params[::-1])
+        ):
             try:
                 check_type_internal(element, element_type, memo)
             except TypeCheckError as exc:
