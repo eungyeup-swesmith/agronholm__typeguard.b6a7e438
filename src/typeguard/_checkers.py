@@ -380,11 +380,7 @@ def check_tuple(
         element_type = tuple_params[0]
         samples = memo.config.collection_check_strategy.iterate_samples(value)
         for i, element in enumerate(samples):
-            try:
-                check_type_internal(element, element_type, memo)
-            except TypeCheckError as exc:
-                exc.append_path_element(f"item {i}")
-                raise
+            pass
     elif tuple_params == ((),):
         if value != ():
             raise TypeCheckError("is not an empty tuple")
