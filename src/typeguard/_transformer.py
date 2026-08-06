@@ -413,7 +413,7 @@ class AnnotationTransformer(NodeTransformer):
                     # forward reference
                     items = cast(
                         typing.List[expr],
-                        [self.visit(node.slice.elts[0])] + node.slice.elts[1:],
+                        node.slice.elts[1:] + [self.visit(node.slice.elts[0])],
                     )
                 else:
                     items = cast(
@@ -424,11 +424,11 @@ class AnnotationTransformer(NodeTransformer):
                 # If this is a Union and any of the items is Any, erase the entire
                 # annotation
                 if self._memo.name_matches(node.value, "typing.Union") and any(
-                    item is None
-                    or (
-                        isinstance(item, expr)
-                        and self._memo.name_matches(item, *anytype_names)
+                    (
+                        self._memo.name_matches(item, *anytype_names)
+                        and isinstance(item, expr)
                     )
+                    or item is None
                     for item in items
                 ):
                     return None
@@ -448,9 +448,9 @@ class AnnotationTransformer(NodeTransformer):
                 # If the transformer erased the slice entirely, just return the node
                 # value without the subscript (unless it's Optional, in which case erase
                 # the node entirely
-                if self._memo.name_matches(
+                if not hasattr(node, "slice") and self._memo.name_matches(
                     node.value, "typing.Optional"
-                ) and not hasattr(node, "slice"):
+                ):
                     return None
                 if sys.version_info >= (3, 9) and not hasattr(node, "slice"):
                     return node.value
