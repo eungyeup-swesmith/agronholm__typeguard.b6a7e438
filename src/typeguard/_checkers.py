@@ -653,7 +653,6 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
     protocol_type: typing.Literal["instance", "class", "static"] = "instance"
     subject_type: typing.Literal["instance", "class", "static"] = "instance"
 
-    # Check if the protocol-side method is a class method or static method
     if attrname in protocol.__dict__:
         descriptor = protocol.__dict__[attrname]
         if isinstance(descriptor, staticmethod):
@@ -661,7 +660,6 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
         elif isinstance(descriptor, classmethod):
             protocol_type = "class"
 
-    # Check if the subject-side method is a class method or static method
     if attrname in subject.__dict__:
         descriptor = subject.__dict__[attrname]
         if isinstance(descriptor, staticmethod):
@@ -704,9 +702,7 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
     if protocol_has_varkwargs and not subject_has_varkwargs:
         raise TypeCheckError("should accept variable keyword arguments but doesn't")
 
-    # Check that the callable has at least the expect amount of positional-only
-    # arguments (and no extra positional-only arguments without default values)
-    if not has_varargs:
+    if not expected_varargs:
         protocol_args = [
             param
             for param in protocol_sig.parameters.values()
@@ -720,11 +716,9 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
             in (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD)
         ]
 
-        # Remove the "self" parameter from the protocol arguments to match
         if protocol_type == "instance":
             protocol_args.pop(0)
 
-        # Remove the "self" parameter from the subject arguments to match
         if subject_type == "instance":
             subject_args.pop(0)
 
@@ -767,8 +761,6 @@ def check_signature_compatible(subject: type, protocol: type, attrname: str) -> 
         if param.kind is Parameter.KEYWORD_ONLY
     }
     if not subject_has_varkwargs:
-        # Check that the signature has at least the required keyword-only arguments, and
-        # no extra mandatory keyword-only arguments
         if missing_kwonlyargs := [
             param.name
             for param in protocol_kwonlyargs.values()
