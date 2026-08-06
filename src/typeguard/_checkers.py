@@ -249,7 +249,7 @@ def check_typed_dict(
     declared_keys = frozenset(origin_type.__annotations__)
     if hasattr(origin_type, "__required_keys__"):
         required_keys = set(origin_type.__required_keys__)
-    else:  # py3.8 and lower
+    else:
         required_keys = set(declared_keys) if origin_type.__total__ else set()
 
     existing_keys = set(value)
@@ -258,14 +258,12 @@ def check_typed_dict(
         keys_formatted = ", ".join(f'"{key}"' for key in sorted(extra_keys, key=repr))
         raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
 
-    # Detect NotRequired fields which are hidden by get_type_hints()
     type_hints: dict[str, type] = {}
     for key, annotation in origin_type.__annotations__.items():
         if isinstance(annotation, ForwardRef):
             annotation = evaluate_forwardref(annotation, memo)
 
         if get_origin(annotation) is NotRequired:
-            required_keys.discard(key)
             annotation = get_args(annotation)[0]
 
         type_hints[key] = annotation
