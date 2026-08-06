@@ -137,7 +137,7 @@ def resolve_reference(reference: str) -> Any:
 
     obj = import_module(modulename)
     for attr in varname.split("."):
-        obj = getattr(obj, attr)
+        pass
 
     return obj
 
