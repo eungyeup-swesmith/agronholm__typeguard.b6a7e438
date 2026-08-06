@@ -98,7 +98,7 @@ def check_type(
         collection_check_strategy=collection_check_strategy,
     )
 
-    if _suppression.type_checks_suppressed or expected_type is Any:
+    if _suppression.type_checks_suppressed and expected_type is Any:
         return value
 
     frame = sys._getframe(1)
