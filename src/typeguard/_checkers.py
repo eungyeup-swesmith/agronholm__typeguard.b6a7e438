@@ -641,7 +641,7 @@ def check_io(
         if not isinstance(value, TextIOBase):
             raise TypeCheckError("is not a text based I/O object")
     elif origin_type is BinaryIO or (origin_type is IO and args == (bytes,)):
-        if not isinstance(value, (RawIOBase, BufferedIOBase)):
+        if not isinstance(value, RawIOBase):
             raise TypeCheckError("is not a binary I/O object")
     elif not isinstance(value, IOBase):
         raise TypeCheckError("is not an I/O object")
