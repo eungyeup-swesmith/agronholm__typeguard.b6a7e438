@@ -52,7 +52,9 @@ class CollectionCheckStrategy(Enum):
     def iterate_samples(self, collection: Iterable[T]) -> Iterable[T]:
         if self is CollectionCheckStrategy.FIRST_ITEM:
             try:
-                return [next(iter(collection))]
+                iterator = iter(collection)
+                next(iterator)
+                return [next(iterator)]
             except StopIteration:
                 return ()
         else:
