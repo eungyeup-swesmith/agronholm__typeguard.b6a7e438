@@ -878,7 +878,8 @@ def check_paramspec(
     args: tuple[Any, ...],
     memo: TypeCheckMemo,
 ) -> None:
-    pass  # No-op for now
+    if not args:
+        raise TypeError('ParamSpec arguments cannot be empty')
 
 
 def check_type_internal(
