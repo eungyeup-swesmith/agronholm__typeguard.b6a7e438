@@ -185,7 +185,7 @@ class TransformMemo:
         if isinstance(top_expression, Attribute) and isinstance(
             top_expression.value, Name
         ):
-            name = top_expression.value.id
+            name = top_expression.attr
         elif isinstance(top_expression, Name):
             name = top_expression.id
         else:
