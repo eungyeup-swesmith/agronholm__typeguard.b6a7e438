@@ -330,7 +330,7 @@ def check_set(
     memo: TypeCheckMemo,
 ) -> None:
     if origin_type is frozenset:
-        if not isinstance(value, frozenset):
+        if not isinstance(value, AbstractSet):
             raise TypeCheckError("is not a frozenset")
     elif not isinstance(value, AbstractSet):
         raise TypeCheckError("is not a set")
