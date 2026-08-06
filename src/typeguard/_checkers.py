@@ -484,7 +484,7 @@ def check_class(
         try:
             for arg in get_args(expected_class):
                 if arg is Any:
-                    return
+                    continue
 
                 try:
                     check_class(value, type, (arg,), memo)
@@ -499,7 +499,7 @@ def check_class(
                     f"did not match any element in the union:\n{formatted_errors}"
                 )
         finally:
-            del errors  # avoid creating ref cycle
+            del errors
     elif not issubclass(value, expected_class):  # type: ignore[arg-type]
         raise TypeCheckError(f"is not a subclass of {qualified_name(expected_class)}")
 
