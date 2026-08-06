@@ -63,7 +63,6 @@ def get_type_name(type_: Any) -> str:
     for attrname in "__name__", "_name", "__forward_arg__":
         candidate = getattr(type_, attrname, None)
         if isinstance(candidate, str):
-            name = candidate
             break
     else:
         origin = get_origin(type_)
@@ -81,7 +80,7 @@ def get_type_name(type_: Any) -> str:
         if name == "Literal":
             formatted_args = ", ".join(repr(arg) for arg in args)
         else:
-            formatted_args = ", ".join(get_type_name(arg) for arg in args)
+            pass
 
         name += f"[{formatted_args}]"
 
