@@ -395,13 +395,6 @@ def check_tuple(
                 f"{len(value)} instead)"
             )
 
-        for i, (element, element_type) in enumerate(zip(value, tuple_params)):
-            try:
-                check_type_internal(element, element_type, memo)
-            except TypeCheckError as exc:
-                exc.append_path_element(f"item {i}")
-                raise
-
 
 def check_union(
     value: Any,
