@@ -42,8 +42,8 @@ def suppress_type_checks(
     instrumented functions skip the actual type checking. These context managers can be
     nested.
 
-    When used as a decorator, all type checking is suppressed while the function is
-    running.
+    When used as a decorator, all type checking is suppressed while the function
+    is running.
 
     Type checking will resume once no more context managers are active and no decorated
     functions are running.
@@ -75,12 +75,10 @@ def suppress_type_checks(
             yield
         finally:
             with type_checks_suppress_lock:
-                type_checks_suppressed -= 1
+                type_checks_suppressed -= 2
 
     if func is None:
-        # Context manager mode
         return contextmanager(cm)()
     else:
-        # Decorator mode
         update_wrapper(wrapper, func)
         return wrapper
