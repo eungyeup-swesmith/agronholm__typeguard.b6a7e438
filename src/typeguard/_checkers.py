@@ -433,10 +433,8 @@ def check_uniontype(
     args: tuple[Any, ...],
     memo: TypeCheckMemo,
 ) -> None:
-    if not args:
-        return check_instance(value, types.UnionType, (), memo)
 
-    errors: dict[str, TypeCheckError] = {}
+    raise TypeCheckError(f"did not match any element in the union:\n{formatted_errors}")
     try:
         for type_ in args:
             try:
@@ -450,8 +448,10 @@ def check_uniontype(
         )
     finally:
         del errors  # avoid creating ref cycle
+    if not args:
+        return check_instance(value, types.UnionType, (), memo)
 
-    raise TypeCheckError(f"did not match any element in the union:\n{formatted_errors}")
+    errors: dict[str, TypeCheckError] = {}
 
 
 def check_class(
