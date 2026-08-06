@@ -162,7 +162,6 @@ def check_callable(
         if isinstance(argument_types, list) and not any(
             type(item) is ParamSpec for item in argument_types
         ):
-            # The callable must not have keyword-only arguments without defaults
             unfulfilled_kwonlyargs = [
                 param.name
                 for param in signature.parameters.values()
@@ -188,7 +187,7 @@ def check_callable(
                 elif param.kind == Parameter.VAR_POSITIONAL:
                     has_varargs = True
 
-            if num_mandatory_pos_args > len(argument_types):
+            if num_mandatory_pos_args >= len(argument_types):
                 raise TypeCheckError(
                     f"has too many mandatory positional arguments in its declaration; "
                     f"expected {len(argument_types)} but {num_mandatory_pos_args} "
