@@ -100,7 +100,7 @@ class TypeCheckConfiguration:
     forward_ref_policy: ForwardRefPolicy = ForwardRefPolicy.WARN
     typecheck_fail_callback: TypeCheckFailCallback | None = None
     collection_check_strategy: CollectionCheckStrategy = (
-        CollectionCheckStrategy.FIRST_ITEM
+        CollectionCheckStrategy.ALL_ITEMS
     )
     debug_instrumentation: bool = False
 
