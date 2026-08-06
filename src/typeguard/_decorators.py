@@ -217,8 +217,6 @@ def typechecked(
     if isinstance(target, (classmethod, staticmethod)):
         wrapper_class = target.__class__
         target = target.__func__  # type: ignore[assignment]
-
-    retval = instrument(target)
     if isinstance(retval, str):
         warn(
             f"{retval} -- not typechecking {function_name(target)}",
